@@ -3,7 +3,7 @@ This project is a 2D game engine with all the niceness and safety of Kotlin !
 
 ### Features
 The 3 major features that this game engine comprises are:
-* The Drawer, to make it quick, easy and very readable to draw something to the screen
+* [The Drawer](Drawer), to make it quick, easy and very readable to draw something to the screen
 * Scenes and Processes, two types of classes that allow, if used properly, can keep your game's code base clean and efficient
 * Custom shaders, a nice and neat way of writing your own custom shaders that automatically does 'shader plumbing' for you
 
