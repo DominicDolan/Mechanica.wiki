@@ -1,6 +1,21 @@
 # Welcome to Mechanica!
 This project is a 2D game engine with all the niceness and safety of Kotlin !
 
+### Features
+The 3 major features that this game engine comprises are:
+* The Drawer, to make it quick, easy and very readable to draw something to the screen
+* Scenes and Processes, two types of classes that allow, if used properly, can keep your game's code base clean and efficient
+* Custom shaders, a nice and neat way of writing your own custom shaders that automatically does 'shader plumbing' for you
+
+Additionally there are other minor features that can take some of the hassle out of game development:
+* Persistence, allow variables to persist between sessions while using the variable like you would for any other variable
+* Resource management, manage resources without needing to worry about the various different scenarios that might break your IO
+* Input, that allows you to create custom control systems
+* Animations, that allow you to do either a frame by frame animation or to simply animate a value in a very customizable way
+
+Future Feature:
+* A UI System that allows for a very intuitive way of writing UI, check out samples in the **mechanica-ui** module
+
 ### Setting up the project with Gradle
 Clone or download the repository and build with gradle
 
@@ -35,18 +50,3 @@ fun main() {
 ```
 
 More samples can be seen in the `samples` module in Mechanica
-
-### Features
-The 3 major features that this game engine comprises are:
-* The Drawer, to make it quick, easy and very readable to draw something to the screen
-* Scenes and Processes, two types of classes that allow, if used properly, can keep your game's code base clean and efficient
-* Custom shaders, a nice and neat way of writing your own custom shaders that automatically does 'shader plumbing' for you
-
-Additionally there are other minor features that can take some of the hassle out of game development:
-* Persistence, allow variables to persist between sessions while using the variable like you would for any other variable
-* Resource management, manage resources without needing to worry about the various different scenarios that might break your IO
-* Input, that allows you to create custom control systems
-* Animations, that allow you to do either a frame by frame animation or to simply animate a value in a very customizable way
-
-Future Feature:
-* A UI System that allows for a very intuitive way of writing UI, check out samples in the **mechanica-ui** module
