@@ -1,3 +1,6 @@
+* Setup
+  1. [[Home]]
+  2. [[Game Configuration]]
 * **Main Features**
   1. [The Drawer](Drawer)
   2. [[Scenes and Processes]]
