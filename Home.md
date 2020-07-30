@@ -1,4 +1,4 @@
-# Welcome to the Mechanica!
+# Welcome to Mechanica!
 This project is a 2D game engine with all the niceness and safety of Kotlin !
 
 ### Setting up the project with Gradle
