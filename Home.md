@@ -8,13 +8,13 @@ The 3 major features that this game engine comprises are:
 * [[Custom Shaders]], a nice and neat way of writing your own custom shaders that automatically does 'shader plumbing' for you
 
 Additionally there are other minor features that can take some of the hassle out of game development:
-* [[Persistent Variables]], allow variables to persist between sessions while using the variable like you would for any other variable
+* [[Persistence|Persistent Variables]], allow variables to persist between sessions while using the variable like you would for any other variable
 * [[Resource Management]], manage resources without needing to worry about the various different scenarios that might break your IO
 * [[Input]], that allows you to create custom control systems
 * [[Animations]], that allow you to do either a frame by frame animation or to simply animate a value in a very customizable way
 
 Future Feature:
-* [A UI System](Mechanica UI) that allows for a very intuitive way of writing UI, check out samples in the **mechanica-ui** module
+* [[A UI System|Mechanica UI]] that allows for a very intuitive way of writing UI, check out samples in the **mechanica-ui** module
 
 ### Setting up the project with Gradle
 Clone or download the repository and build with gradle
