@@ -2,7 +2,7 @@
   1. **[[Home]]**
   2. **[[Game Configuration]]**
 * **Main Features**
-  1. **[The Drawer](Drawer)**
+  1. **[[The Drawer]]**
   2. **[[Scenes and Processes]]**
   3. **[[Custom Shaders]]**
 * **Other Features**
