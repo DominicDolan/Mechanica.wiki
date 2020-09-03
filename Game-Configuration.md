@@ -38,7 +38,7 @@ Game.configure {
         setPerspective(fov, aspectRatio, nearPlane, farPlane, false)
     }
 
-    configureDeltaCalculation  { timeAtLastFrame, timeOfThisFrame -> timeOfThisFrame - timeAtLastFrame }
+    setDeltaTimeCalculator(DeltaCalculator.basicConstantCalculator(60.0))
 
 }
 ```
@@ -79,6 +79,6 @@ Some of the above are fairly self explanatory such as `setResolution(1920, 1080)
 
   Set how the projection matrix should be configured. By default it is set to be a perspective matrix, however it could also be set to be a orthographic matrix if desired. The matrix being configured is a Matrix4f objecct from JOML and details of which can be found [here](https://joml-ci.github.io/JOML/)
 
-* **`configureDeltaCalculation((timeAtLastFrame: Double, timeOfThisFrame: Double) -> Double)`**
+* **`setDeltaTimeCalculator(calculator: DeltaCalculator)`**
 
-  This takes a lambda expression which must return a double. The double value that is returned will be passed into the `update(delta: Double)` function of the [[Scenes and Processes]]. This might be useful if you want to use the average value across many frames instead of just the instantaneous value.
+  This takes an instance of `DeltaCalculator` and it is for calculating the time between frames in custom ways. There are various in built implementations in the companion object of `DeltaCalculator` such as `DeltaCalculator.basicVariableCalculator()`
