@@ -1,0 +1,1 @@
+# Mechanica's Use of Inline Classes
