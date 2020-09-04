@@ -12,3 +12,5 @@
   4. **[[Animations]]**
 * **Future**
   1. **[[Mechanica UI]]**
+* **Notes**
+  1. **[[Use of Inline Classes]]**
