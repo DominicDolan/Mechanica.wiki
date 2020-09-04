@@ -159,6 +159,50 @@ This notation using 'transformed' is described further in the [transformation se
 ### Models
 Everything is drawn with a model. A model holds information about the coordinates and other attributes that are needed to draw the shape. So far, we have drawn text, which uses a `TextModel` in the background, and a polygon where we used a `PolygonModel`. Similarly, drawing an Image uses an `ImageModel` and then rectangles, ellipses and circles use a basic square model that is scaled and translated appropriately.
 
+To demonstrate this we can show that using `draw.model()` instead of `draw.polygon()` in the example above will do effectively the same thing.
+```kotlin
+draw.red.model(polygonModel)
+```
+Custom models can be created relatively easily. Let's create our own model to draw a rectangle to demonstrate.
+
+First we need to create an instance of `Model`, the constructor takes an array of `Bindable` objects. This basically refers to anything that can be bound to the OpenGL context before the draw call. These bindables could be things like the image that we want to draw or the coordinates of the vertices that are to be drawn.
+
+To create our own square model we need just one bindable, the bindable to describe the vertices of two triangles that make a square. There is a built in way of doing this
+```kotlin
+val vertices = Attribute.location(0).vec2().createUnitQuad()
+```
+There is a lot going on here and a full explanation of what is happening can be found in the [[Custom Shaders]] documentation. But on a basic level the `Drawer` will see an attribute at location 0. The `Drawer` assumes that location 0 is for position/vertex information (location 1 is for texture coordinate information), after this we define it to be a 2D vector attribute and we can create a unit quad out of that. A unit quad simply being a square with a side length of 1.0.
+
+We can instantiate and draw this using the `draw.model()` function:
+```kotlin
+val squareModel = Model(vertices)
+
+// In the game loop
+draw.grey.model(squareModel)
+```
+
+Creating our own `ImageModel` is a little more complex but can be done as follows:
+```kotlin
+val image = Image.loadImage(Res.image("some-image"))
+val vertices = Attribute.location(0).vec2().createUnitQuad()
+val texCoords = Attribute.location(1).vec2().createInvertedUnitQuad()
+
+val imageModel = Model(image, vertices, texCoords)
+```
+
+However, if we draw this as we did the previous model, nothing interesting happens, it will still just be a blank square. That is because we need to add a parameter to the `draw.model()` function which will tell it to use the texture color instead of the color defined by the drawer.
+```kotlin
+draw.model(imageModel, blend = 1f)
+```
+
+the blend parameter is set to 1f (it is usually 0f) this will tell the drawer to use the texture colors instead. You can try experimenting with this by doing something like:
+```kotlin
+draw.red.model(imageModel, blend = 0.5f)
+```
+
+Setting the blend factor to 0.5f means that the image color and the drawer color (which is red in this case) will be blended half and half.
+
+Again, a lot more details can be found about models, attributes, uniforms and shaders in the [[Custom Shaders]] section.
 ## Properties that can be set using the Drawer:
 ### Color
 
