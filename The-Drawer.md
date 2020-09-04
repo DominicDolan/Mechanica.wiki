@@ -13,7 +13,8 @@ a width of 2.0 and a height of 3.0 and it will be rotated counter-clockwise by 3
 
 # Using the Drawer to draw almost anything
 ## Initialization
-The drawer can be initialized with `Drawer.create`, however this is usually not necessary as an instance of Drawer is passed to every [[Scene|Scenes and Processes]] and can be used by overriding the `render(draw: Drawer)` method.
+The drawer can be initialized with `Drawer.create`, however this is usually not necessary as an instance of Drawer is passed to every [[Scene|Scenes and Processes]] through the `render(draw: Drawer)` method and can be used by overriding it.
+
 ### "Hello, Mechanica" using the Drawer
 ```kotlin
 fun main() {
@@ -71,13 +72,87 @@ Game.run {
 ```
 Running the above should show the word "Mechanica" with a blue box behind it.
 The text might not look centered vertically because line spacing is placed above a line rather than below it.
-### Rectangles
 
+### Rectangles
+We have also seen rectangles used in the code above. Using rectangles is arguably simpler than text. A rectangle can be drawn as you would expect:
+```kotlin
+fun main() {
+    Game.configure {
+        setViewport(height = 10.0)
+    }
+
+    val draw = Drawer.create()
+
+    Game.run {
+        draw.green.rectangle(-2.0, -3.0, 4.0, 6.0)
+    }
+}
+```
+This will draw a green rectangle at the position (-2.0, -3.0) with a width of 4.0, and a height of 6.0. Note that this time we did not use
+'centered' this means that the position (-2.0, -3.0) defines where the bottom left of the rectangle will be rather than the center.
+
+Rectangles are affected by the 'radius' property to give the rectangles rounded corners:
+```kotlin
+Game.run {
+    // The corners of the rectangle will now have a radius of 0.5
+    draw.green.radius(0.5).rectangle(-2.0, -3.0, 4.0, 6.0)
+}
+```
 ### Images
+Images work in a very similar way to rectangles, the only difference is that they take an Image parameter:
+```kotlin
+// This will work as long as there is an image called "some-image.png" in the "resources/res/images" folder
+val image = Image.loadImage(Res.image("some-image"))
+
+Game.run {
+    draw.image(image, 1.0, 0.0, 2.0, 2.0)
+}
+```
+This will draw an image at coordinates (1.0, 0.0) with a width and height of 2.0
 
 ### Circles/Ellipses
+An ellipse/oval takes the same parameters as a rectangle and instead draws an ellipse with the specified width and height, and it is affected by much of the same properties such as 'centered'
+
+A circle on the other hand takes position values and a radius value. Instead of specifying the radius, the 'radius property can be defined instead'
+```kotlin
+// position: (0.0, 0.0), radius: 0.5
+draw.circle(0.0, 0.0, 0.5)
+
+// OR
+draw.radius(0.5).circle(0.0, 0.0)
+```
+Note that a circle is already 'centered' by default
 
 ### Polygons
+Polygons can be drawn using a PolygonModel. Passing in a set of points to the constructor of Polygon model will triangulate the points (using a Graham Scan Algorithm) for displaying to the screen. This triangulation only supports simple polygons, meaning that a polygon with holes or complex intersecting geometry will not work as expected. To define a polygon model:
+```kotlin
+val points = arrayOf(
+        Vector.create(0.0, 0.0),
+        Vector.create(0.5, 0.1),
+        Vector.create(1.0, 0.0),
+        Vector.create(0.5, 0.5),
+        Vector.create(1.0, 0.7),
+        Vector.create(1.0, 1.0),
+        Vector.create(0.7, 1.0),
+        Vector.create(0.7, 0.65),
+        Vector.create(0.0, 1.0),
+        Vector.create(0.2, 0.5),
+        Vector.create(0.0, 0.0)
+)
+
+val polygonModel = PolygonModel(points)
+```
+Note that 'Vector' is part of the game engine and refers to a 2D vector with just an x and y coordinate. Here an array of them is used to define the outline of a polygon and then passed into PolygonModel.
+
+Now drawing the polygon is easy:
+```kotlin
+draw.red.polygon(polygonModel)
+```
+To scale or translate the polygon, do the following
+```kotlin
+draw.transformed.scale(3, 3).translate(4, -2).red.polygon(polygonModel)
+```
+This notation using 'transformed' is described further in the Transformation section below
 
 ### Models
 
