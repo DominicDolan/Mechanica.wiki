@@ -142,7 +142,9 @@ val points = arrayOf(
 
 val polygonModel = PolygonModel(points)
 ```
-Note that 'Vector' is part of the game engine and refers to a 2D vector with just an x and y coordinate. Here an array of them is used to define the outline of a polygon and then passed into PolygonModel.
+`Vector` is part of the game engine and refers to a 2D vector with just an x and y coordinate. Here an array of them is used to define the outline of a polygon and then passed into PolygonModel.
+
+> **Note:** Instead of using `Vector.create(Double, Double)`, you can also use the static function `vec(Double, Double)`, this function has one advantage in that it returns a `LightweightVector`. This is very efficient and can be used inside the game loop. See [[Use of Inline Classes]] for more info.
 
 Now drawing the polygon is easy:
 ```kotlin
@@ -152,9 +154,10 @@ To scale or translate the polygon, do the following
 ```kotlin
 draw.transformed.scale(3, 3).translate(4, -2).red.polygon(polygonModel)
 ```
-This notation using 'transformed' is described further in the Transformation section below
+This notation using 'transformed' is described further in the [transformation section](#Transformation) below
 
 ### Models
+Everything is drawn with a model. A model holds information about the coordinates and other attributes that are needed to draw the shape. So far, we have drawn text, which uses a `TextModel` in the background, and a polygon where we used a `PolygonModel`. Similarly, drawing an Image uses an `ImageModel` and then rectangles, ellipses and circles use a basic square model that is scaled and translated appropriately.
 
 ## Properties that can be set using the Drawer:
 ### Color
