@@ -218,15 +218,32 @@ draw.color(0x964B00FF).rectangle()
 ```
 This will create a brown rectangle.
 
-It is equally valid to pass in a `Color` variable to this function as well
-````kotlin
+It is equally valid to pass in a `Color` variable
+```kotlin
 val brown = Color.rgba(0.6, 0.3, 0.0, 1.0)
 
 draw.color(brown).rectangle()
 ```
-After any of these color calls the color can then be edited further in line with the draw call. For example, to get a dark red color the following can be done:
+
+After any color call, the color can then be edited further using more commands. For example, a dark red color can be obtained with `draw.red.lightness(0.2).rectangle()`
 ```kotlin
-draw.red.lightness(0.2).rectangle()
+
+// light blue
+draw.blue.lightness(0.9).rectangle()
+
+// Faded green
+draw.green.saturation(0.1).rectangle(x = 1.0)
+
+// Hue shift from brown to a (not very pleasant looking) shade of green
+draw.color(0x964B00FF).hue(60.degrees).rectangle(x = 2.0)
+```
+
+> **Note** Lightness is on a scale from 0.0 to 1.0 where 0.0 is black and 1.0 is white. "Pure" colors (colors that are on the edge of a color wheel or in a rainbow) have a lightness of 0.5. Saturation is also on a scale of 0.0 to 1.0, however, "pure" colors have a saturation of 1.0. A saturation of 0.0 is usually some shade of gray. Giving a color a saturation of 0.0 is turning it into the black and white version of that color, imagine taking all the color out and just leaving the lightness.
+
+`draw.color` implements the `Color` interface which means that it can be used as a color itself and the red, green and blue values can be returned from it
+```kotlin
+val currentColor: Color = draw.color
+val redValue = currentColor.r
 ```
 
 ### Rotation
