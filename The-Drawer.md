@@ -204,7 +204,30 @@ Setting the blend factor to 0.5f means that the image color and the drawer color
 
 Again, a lot more details can be found about models, attributes, uniforms and shaders in the [[Custom Shaders]] section.
 ## Properties that can be set using the Drawer:
+Before drawing anything with the Drawer we can set various properties such as the color and position. We have seen this already with things like:
+```kotlin
+draw.centered.ui.red.rectangle()
+```
+In this case the 'centered' refers to the origin, 'ui' refers to the camera to use and 'red' refers to the color.These and other properties can be set for every draw call
+
 ### Color
+
+As we have seen color can be set using the actual color names like 'red', 'green' or 'yellow'. However it is also possible to set custom colors
+```kotlin
+draw.color(0x964B00FF).rectangle()
+```
+This will create a brown rectangle.
+
+It is equally valid to pass in a `Color` variable to this function as well
+````kotlin
+val brown = Color.rgba(0.6, 0.3, 0.0, 1.0)
+
+draw.color(brown).rectangle()
+```
+After any of these color calls the color can then be edited further in line with the draw call. For example, to get a dark red color the following can be done:
+```kotlin
+draw.red.lightness(0.2).rectangle()
+```
 
 ### Rotation
 
