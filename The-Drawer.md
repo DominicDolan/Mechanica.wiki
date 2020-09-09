@@ -13,7 +13,7 @@ a width of 2.0 and a height of 3.0 and it will be rotated counter-clockwise by 3
 
 # Using the Drawer to draw almost anything
 ## Initialization
-The drawer can be initialized with `Drawer.create`, however this is usually not necessary as an instance of Drawer is passed to every [[Scene|Scenes and Processes]] through the `render(draw: Drawer)` method and can be used by overriding it.
+The drawer can be initialized with `Drawer.create()`, however this is usually not necessary as an instance of Drawer is passed to every [[Scene|Scenes and Processes]] through the `render(draw: Drawer)` method and can be used by overriding it.
 
 ### "Hello, Mechanica" using the Drawer
 ```kotlin
