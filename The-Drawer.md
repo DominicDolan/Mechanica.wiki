@@ -320,4 +320,67 @@ If you run the above code you might notice that the two lines of text are of dif
 
 ### Origin
 
+The origin of an object can be set using the `.origin` property. This is effectively a way of defining where an object should be drawn from. For example, the `.centered` property that we have seen already, uses the origin property, it tells the Drawer to draw the object from the center.
+```kotlin
+draw.centered.grey.rectangle(1.0, 1.0)
+```
+This code draws a rectangle at (1.0, 1.0), however, it is centered, this means that the center of the rectangle is at (0.0, 0.0). Let's write this code again but using the origin property instead
+
+```kotlin
+draw.origin.normalized(0.5, 0.5).grey.rectangle(1.0, 1.0)
+```
+
+What is happening here is that we are telling the Drawer to place the point (0.5, 0.5) within the rectangle at the point (1.0, 1.0) in the world. Another way of saying this is that the (x, y) position of the rectangle defines where the center of the rectangle is. Note that it is the `.normalized()` function that is used instead of `.relative()`, this is referring to normalized scaling of the origin. So `.normalized(0.5, 0.5)` means that we want to set the origin of the rectangle to be halfway across horizontally and halfway up vertically regardless of the size of the rectangle. `.normalized()` behaves like the rectangle always has a width and a height of 1.0.
+
+On the other hand `.origin.relative()` does not consider the width and height of the rectangle. However, the coordinates it takes are still relative to the position of the rectangle.
+
+```kotlin
+// Default, the (x, y) value of the rectangle (which is (1.0, 1.0) in this case), is at the bottom left corner
+draw.origin.relative(0.0, 0.0).grey.rectangle(1.0, 1.0)
+
+// Centered horizontally
+draw.origin.normalized(0.5, 0.0).grey.rectangle(1.0, 1.0)
+
+// Centered horizontally but only for a rectangle of this width 
+draw.origin.relative(1.5, 0.0).grey.rectangle(1.0, 1.0, 3.0, 1.0)
+
+// Centered vertically and aligned right
+draw.origin.normalized(1.0, 0.5).grey.rectangle(1.0, 1.0)
+
+// The rectangle gets drawn 3.0 units away from the center and rotates with the mouse cursor
+draw.origin.normalized(-3.0, 0.5).rotated(Mouse.world.theta).grey.rectangle()
+```
+
+> **Note:** When using a custom model or a polygon, the Drawer does not know the width or height of the model so this origin property might not have the desired effect.
+
 ## Using the Drawer with Extension Functions
+
+Kotlin offers a feature called [Extension Functions](https://kotlinlang.org/docs/reference/extensions.html) which can be very helpful when working with the Drawer. For example, let's imagine that you are continually drawing a dialog box in a specific way, you could define an extension function to reduce code duplication.
+
+```kotlin
+fun Drawer.dialogBox(x: Double, y: Double, width: Double, height: Double) {
+    this.centered.magenta.lightness(0.2).radius(0.5).rectangle(x, y, width, height)
+}
+```
+
+After defining this function you can simply call it with the Drawer `draw.dialogBox(1.0, 1.0, 4.0, 2.0)` to always create a box with the same properties.
+
+Note that it is not necessary to actually draw something, an extension function could just be used to adjust the properties of something to draw
+
+```kotlin
+val Drawer.asDialogBox: Drawer
+    get() = this.centered.magenta.lightness(0.2).radius(0.5)
+```
+
+This can then be used in a similar way: `draw.asDialogBox.rectangle(1.0, 1.0, 4.0, 2.0)`, this has the advantage that something other than a rectangle could be drawn. An image or a circle could be drawn width the same properties or imagine there is just one instance in which you do not want the object to be centered, then you can undo that for just that instance:
+```kotlin
+draw.asDialogBox.origin.normalized(0.0, 0.0).rectangle(1.0, 1.0, 4.0, 2.0)
+```
+
+Extensions can be used to specify the general position of various objects
+```
+val Drawer.inSideBar: Drawer
+    get() = this.ui.transformed.translate(Game.ui.left + sideBarPosition, 0.0)
+```
+
+Now everything that is drawn using `inSideBar` will be moved to the left of the screen and `sideBarPosition` can be used to move all the elements in this side bar, if, for example, you want the side bar to slide in and out.
