@@ -380,7 +380,7 @@ draw.asDialogBox.origin.normalized(0.0, 0.0).rectangle(1.0, 1.0, 4.0, 2.0)
 ```
 
 Extensions can be used to specify the general position of various objects
-```
+```kotlin
 val Drawer.inSideBar: Drawer
     get() = this.ui.transformed.translate(Game.ui.left + sideBarPosition, 0.0)
 ```
