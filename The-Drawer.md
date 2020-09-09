@@ -17,6 +17,10 @@ The drawer can be initialized with `Drawer.create()`, however this is usually no
 
 ### "Hello, Mechanica" using the Drawer
 ```kotlin
+import com.mechanica.engine.config.configure
+import com.mechanica.engine.drawer.Drawer
+import com.mechanica.engine.game.Game
+
 fun main() {
     Game.configure {
         setViewport(height = 10.0)
