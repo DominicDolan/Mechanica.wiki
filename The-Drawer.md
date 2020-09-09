@@ -285,6 +285,8 @@ Besides scale and translate, there is also the `.skew` operation
 draw.blue.transformed.skew(20.degrees).rectangle()
 ```
 
+A custom Matrix4f can be passed into the transformation property for much more custom behaviour, this matrix will be multiplied by the default matrix so that transformation properties can be added together.
+
 ### Rotation
 
 Rotation is so common that it is outside of the `.transformed` property, it is intuitive to use
