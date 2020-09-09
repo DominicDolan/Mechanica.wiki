@@ -246,11 +246,77 @@ val currentColor: Color = draw.color
 val redValue = currentColor.r
 ```
 
-### Rotation
-
 ### Transformation
 
+Objects drawn with the Drawer can be transformed by using the `.transformed` property
+
+```kotlin
+// Draw a rectangle translated to position (1.0, 2.0), that has been scaled by 3.0 in both the x and y directions
+draw.blue.transformed(1.0, 2.0, 3.0, 3.0).rectangle()
+```
+
+The above will scale the rectangle by 3.0 and because the default rectangle has a width of 1.0 and a height of 1.0, scaling each side by 3.0 will give a width and height of 3.0
+
+Alternatively there are properties within `.transformed` that can be used to achieve the same thing
+```kotlin
+draw.blue.transformed.translate(1.0, 2.0).scale(3.0).rectangle()
+```
+
+This means that there are 3 different ways of getting the desired rectangle
+
+```kotlin
+// Method 1:
+draw.blue.transformed(1.0, 2.0, 3.0, 3.0).rectangle()
+
+// Method 2:
+draw.blue.transformed.translate(1.0, 2.0).scale(3.0).rectangle()
+
+// Method 3
+draw.blue.rectangle(1.0, 2.0, 3.0, 3.0)
+```
+
+We have seen method 3 being done before in the previous examples. In the background it is doing the exact same thing as the other methods.
+
+> **Note:** What will happen if two of these methods are used in the same draw call? You might think that one will override the other but actually the transformations get added on top of each other, translations will get added to the previous translation and scaling will multiply by the previous scaling. Being designed in this way has some benefits which we will see in the [extension function section](#Using-the-Drawer-with-Extension-Functions) below.
+
+Besides scale and translate, there is also the `.skew` operation
+
+```kotlin
+draw.blue.transformed.skew(20.degrees).rectangle()
+```
+
+### Rotation
+
+Rotation is so common that it is outside of the `.transformed` property, it is intuitive to use
+
+```kotlin
+draw.blue.rotated(20.degrees).rectangle(width = 2.0)
+```
+
+The `.about()` function can be specified on a rotation. This will make the object rotate around a different point.
+
+```kotlin
+// Make the angle based off of the mouse position so that the center of rotation can be seen properly
+val angle = (Mouse.normalized.y*180)
+draw.blue.rotated(angle.degrees).about(1.0, 1.0).rectangle(width = 2.0)
+```
+When the mouse moves vertically up and down, the rectangle rotates about a point at the top middle of the rectangle. This point is at (1.0, 1.0) in the internal coordinates of the rectangle but it is (0.0, 0.0) in the world coordinates. See the [origin section](#Origin) for more details on how this works
+
 ### UI and World Cameras
+
+There are two camera views that can be used. The world camera can be moved and changed, it allows you to zoom in and out and move to follow a character or something similar. The other is the UI camera which is static and can be used to show text on the screen and other UI elements. Each scene has a `camera` property that is either a UI camera or a world camera (see more in [[Scenes and Processes]]). Similarly, objects can be drawn using either of the cameras
+
+```
+// Draw text that will stay where it is on screen
+draw.ui.blue.text("UI Text")
+
+// Draw text that is in the world, and will move as such
+draw.world.red.text("World Text", y = -1.0)
+```
+
+If you run the above code you might notice that the two lines of text are of different sizes. This is intentional and it is due to the _content scale_ of the operating system. 
+
+> If you are running Windows, you can find the content scale by going to the desktop, right clicking and selecting **Display settings**. Under **Scale and layout** there is an option that says **Change the size of text, apps and other items** and it might be set to a value like 150%. This means the UI Camera in the game will show items to be 1.5 times bigger then world camera items. This will make it in line with how other GUI components look across the operating system.
 
 ### Origin
 
