@@ -48,9 +48,11 @@ class SceneDemo : Scene() {
 
 As shown above `setStartingScene { }` was called inside the configure block. Running the above code should show a red square slowly rotating on the screen.
 
-Because the `ScreenDemo` class above is a main scene, it is probably better to make it extend `WorldScene`, this is simply a convenience class which ensures that the `camera` property of the class refers to the world camera as opposed to the UI camera (which you would get if you extended `UIScene`). Additionally, both `WorldScene` and `UIScene` contain a method for changing the main scene, namely `setNewMainScene { Scene }`.
+Because the `ScreenDemo` class above is a main scene, it is probably better to make it extend `WorldScene`, this is simply a convenience class which ensures that the `camera` property of the class refers to the world camera as opposed to the UI camera (which you would get if you extended `UIScene` instead). 
 
-Let's make this recommended change and set it so that we change to a different scene when the space bar is pressed:
+To change from one scene to another, scenes have an extension function, namely `setNewMainScene { Scene }`.
+
+Let's make it so that we change to a different scene when the space bar is pressed:
 
 ```kotlin
 fun main() {
@@ -101,4 +103,48 @@ When running the above code, pressing space bar will toggle between the two scen
 
 ## Adding Child Scenes
 
+Child scenes can be added to every scene using `addScene(Scene)`. Note that this function returns the scene that was created. As an example we could create a 'Player' scene, which will represent the player sprite. In our case the player will simply be a blue square
 
+```kotlin
+fun main() {
+    Game.configure {
+        setViewport(height = 10.0)
+        setStartingScene { PlayScene() }
+    }
+
+    Game.run()
+}
+
+class PlayScene : WorldScene() {
+    val player = addScene(Player())
+}
+
+class Player : MovingSprite(), Inputs by Inputs.create() {
+    private val speed = 2.0
+
+    override fun update(delta: Double) {
+        if (keyboard.up()) {
+            position.y += delta*speed
+        }
+        if (keyboard.down()) {
+            position.y -= delta*speed
+        }
+        if (keyboard.left()) {
+            position.x -= delta*speed
+        }
+        if (keyboard.right()) {
+            position.x += delta*speed
+        }
+    }
+
+    override fun render(draw: Drawer) {
+        draw.inView.blue.rectangle()
+    }
+}
+```
+
+In this case we set the main scene to be `PlayScene`, the only thing that this scene does is to add a `Player` scene. `Player` extends from `MovingSprite`, this is a built in class that makes working with sprites easier. The `MovingSprite` class contains a `View` object which can be defined to the location and dimensions desired (the default is a unit square at the origin). `MovingSprite` contains a `position` variable which can be changed to move the view around. In this case, the positions are changed based on the keyboard inputs.
+
+> **Note:** `MovingSprite` allows the value of `position` to be changed. There is also `StaticSprite` which does not allow movement and `DynamicSprite` which allows movement as well as allowing the width and the height to change
+
+Inside render, `draw.inView` is called, this is a convenience method for drawing something according to the location and dimensions of the `view` object
