@@ -222,9 +222,9 @@ class PlayScene : WorldScene() {
     }
 }
 ```
-> **Note** the use of `enemies.fori { }` here. That is a function from the game engine which is actually more efficient than most for each loops. A typical for each loop in Java and, thus, in Kotlin will always create an `Iterable` object. We generally want to avois creating new objects inside the game loop because it could end up giving the garbage collector a lot of work. This `fori` method is doing a normal for i loop in the background but adapts it to work similarly to a for each loop. Be mindful that this is only faster for collections with random access, things like linked lists or hash sets could potentially be a lot less efficient using this method.
+> **Note** the use of `enemies.fori { }` here. That is a function from the game engine which is actually more efficient than most in built for each loops. A typical for each loop in Java and, thus, in Kotlin will always create an `Iterable` object. We generally want to avoid creating new objects inside the game loop because it could end up giving the garbage collector a lot of work. This `fori` method is doing a normal for i loop in the background but it adapts to work in a similar fashion to a for each loop. Be mindful that this is only faster for collections with random access, things like linked lists or hash sets could potentially be a lot less efficient using this method.
  
-The next thing to do is to actually implement the game over logic. We will pause the game play logic and create and add a `GameOverScene` to the `PlayScene`. It would be equally valid to just change the main scene to this new `GameOverScene`, however, it might look better to have the `PlayScene` still showing in the background of the `GameOverScene`
+The next thing to do in our little game is to implement the game over logic. We will pause the game play logic and create and add a `GameOverScene` to the `PlayScene`. It would be equally valid to just change the main scene to this new `GameOverScene`, however, it might look better to have the `PlayScene` still showing in the background of the `GameOverScene`
 
 First the `PlayScene` with the updated game over logic:
 
