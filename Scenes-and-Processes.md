@@ -103,6 +103,8 @@ When running the above code, pressing space bar will toggle between the two scen
 
 ## Creating a Simple Game with Scenes
 
+> **Note** the full source code for this mini game can be found [here](https://github.com/DominicDolan/Mechanica/blob/develop/samples/src/main/kotlin/com/mechanica/engine/samples/scenes/MiniGame.kt), it is in a single file in the samples module of Mecahnica.
+
 To demonstrate the power of Scenes and Processes and to show how they can allow you to more easily organize your code base, let's make a very, very simple game. This game will involve the player, being a blue square, moving around to avoid the enemies, which will be red squares. We will start by creating a very basic `PlayScene`. This will be the main scene and all the child scenes can be added to it.
 
 ### Adding Child Scenes
@@ -441,3 +443,5 @@ override fun update(delta: Double) {
     }
 }
 ```
+
+Again the full source code for the game can be found [here](https://github.com/DominicDolan/Mechanica/blob/develop/samples/src/main/kotlin/com/mechanica/engine/samples/scenes/MiniGame.kt). Now that the basic structure of the game has been set up, you can experiment with adding or adjusting the gameplay. It shouldn't be too difficult to add another ability to the player, for example. Or make the enemy's movement less predictible. You could try adding some UI elements in another `UIScene`
