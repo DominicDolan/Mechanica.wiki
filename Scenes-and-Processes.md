@@ -4,6 +4,47 @@ Scenes and Processes are a feature of Mechanica that will allow you to organize 
 
 Within these main scenes there can then be sub scenes and more sub scenes can be within them to create scenes within scenes within scenes. The player's sprite could be its own scene, the enemies could have there own scene or the physics could have its own process to work in
 
+## Basic Usage
+```kotlin
+// During configuration use `setStartingScene` for the initial scene
+fun main() {
+    Game.configure {
+        setViewport(height = 10.0)
+        setStartingScene { MyScene() }
+    }
+
+    Game.run()
+}
+
+class MyScene : Scene() {
+    // Child scenes can be added to this scene
+    val sprite = addScene(MyMovingSprite())
+
+    // update() and render() can be overriden here
+}
+
+// Moving sprite is a useful type of scene that allows the position of the scene to be moved
+class MyMovingSprite : MovingSprite()
+```
+
+## Scene and Process Classes
+
+This is a list of scenes and processes that are built in to the game engine and should be overriden
+
+### Scenes
+
+* **Scene:** A basic scene with nothing extra added to it
+* **WorldScene:** A scene in which the `camera` property is the game's `WorldCamera`
+* **UIScene:** A scene in which the `camera` property is the game's `UICamera`
+* **LoadScene:** A scene designed for rendering a single frame and then doing something that might take some time. This is blocking, not multithreaded
+* **StaticSprite:** A scene which contains a `View` property designed  to describe this sprite's position and dimensions. Also, `draw.inView` can be called on the `Drawer` to draw something according to the `View`
+* **MovingSprite:** The same as the `StaticSprite` but the position property is a `DynamicVector` and is mutable.
+* **DynamicSprite:** The same as the `MovingSprite` but the width and height properties are mutable.
+
+### Processes
+* **FrameAnimation:** for managing a frame by frame animation. Since this is a process, rendering the active frame needs to be called separately
+* **AnimationFormula:** for animating a double value based on a defined formula, useful for UI animations.
+ 
 ## Scenes vs Processes vs Updateables
 
 A Scene is a class which can both update and render whatever is desired, it can also use `addScene(Scene)` to add more child scenes. Similarly it can call `addProcess(Process)` to add a child process. Processes can only update the state of the game, they do not have a render method. Processes can also call `addProcess(Process)` to add child processes but they have no `addScene(Scene)` method. Updateables can be added as a child using `addProcess(Updateable)` to either a scene or a process. Like processes, updateables only have an update method, however updateables are far simpler and can't have any children. They are for simpler things like updating an animation's progress or managing a timer.
