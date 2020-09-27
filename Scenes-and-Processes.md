@@ -40,6 +40,7 @@ This is a list of scenes and processes that are built in to the game engine and 
 * **StaticSprite:** A scene which contains a `View` property designed  to describe this sprite's position and dimensions. Also, `draw.inView` can be called on the `Drawer` to draw something according to the `View`
 * **MovingSprite:** The same as the `StaticSprite` but the position property is a `DynamicVector` and is mutable.
 * **DynamicSprite:** The same as the `MovingSprite` but the width and height properties are mutable.
+* **DukeUIScene** Part of the `mechanica-ui` module. This scene is for making more complex UI components using `DukeUI`
 
 ### Processes
 * **FrameAnimation:** for managing a frame by frame animation. Since this is a process, rendering the active frame needs to be called separately
