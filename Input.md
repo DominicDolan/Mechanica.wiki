@@ -32,7 +32,7 @@ fun main() {
 
 ## Keyboard Input
 
-Almost all the main keys are available inside the `Keyboard` class. Within each key there are 3 booleans that can be accessed: `.isDown` which returns true when the key is pressed `.hasBeenDown` which returns true once after the key is first pressed and `.hasBeenReleased` which returns true once after the key is released. For convenience, `.invoke()` can also be called which does the exact same thing as `.isDown`. This is an [operator overload](https://kotlinlang.org/docs/reference/operator-overloading.html) so just the parentheses can be used: `keyboard.space()` will return true if the space key is currently being pressed
+Almost all the main keys are available inside the `Keyboard` class. Within each key there are 3 booleans that can be accessed: `.isDown` which returns true when the key is pressed `.hasBeenDown` which returns true **once** after the key is first pressed and `.hasBeenReleased` which returns true **once** after the key is released. For convenience, `.invoke()` can also be called which does the exact same thing as `.isDown`. This is an [operator overload](https://kotlinlang.org/docs/reference/operator-overloading.html) so just the parentheses can be used: `keyboard.space()` will return true if the space key is currently being pressed
 
 To create a circle that moves with WASD, the following can be done inside a scene:
 
@@ -99,4 +99,72 @@ Instead of using the keys from the `keyboard` property, it is equally valid to c
 
 The mouse class takes care of the mouse buttons in the same way as that the keyboard class takes care of Keys, however, the mouse class has additional functionality for taking care of the cursor position and for scroll input.
 
+For tracking the cursor, the mouse class has
+* `mouse.world` for tracking where the mouse is in the `WorldCamera`
+* `mouse.ui` for tracking where the mouse is in the `UICamera`
+* `mouse.pixel` for tracking the cursor in pixel values in the window
+* `mouse.normalized` where the values always land between 0.0 and 1.0. The bottom left of the screen has a value of (0.0, 0.0) and the top right has a value of (1.0, 1.0)
+
+The scroll values in the mouse behave the same as the `Key` values in the keyboard with the exception that they contain a `distance` value which represents the distance scrolled. It is positive for scrolling down and negative for scrolling up
+
+All of this behavior is represented in the following example. This program will put a spot on the screen when the mouse is clicked and it can be scrolled up and scrolled down
+
+```kotlin
+fun main() {
+    Game.configure {
+        setViewport(height = 10.0)
+        setStartingScene { MouseExample() }
+    }
+
+    Game.loop()
+}
+
+// Make sure to extend WorldScene instead of just scene or UIScene, in this way the camera property can be changed
+class MouseExample : WorldScene(), Inputs by Inputs.create() {
+    private var circlePositions = ArrayList<Vector>()
+
+    override fun update(delta: Double) {
+        // When Mouse Button 1 is clicked (the left click) add a new circle to draw
+        if (mouse.MB1.hasBeenPressed) {
+            circlePositions.add(vec(mouse.world))
+        }
+
+    }
+
+    override fun render(draw: Drawer) {
+
+        for (position in circlePositions) {
+            draw.red.circle(position, 0.5)
+        }
+
+        // Draw a semi transparent circle where the mouse cursor is
+        draw.red.alpha(0.5).circle(mouse.world, 0.5)
+
+        // Change the camera Y position based on the scroll. It's generally better to change anything about the camera at the end of the render phase
+        if (mouse.scroll.hasBeenPressed) {
+            camera.y += mouse.scroll.distance
+        }
+    }
+}
+```
+
 ## Custom Controls
+
+It is advisable to use a custom controls class to control your game rather than directly controlling it with the `Mouse` and `Keyboard` objects. This means that instead of making your character jump with `Keyboard.space`, it is better to make your character jump with `MyControls.jump`. Achieving this is very simple, just create a class and instantiate our own set of keys:
+
+```kotlin
+class MyControls {
+    val jump = Key(KeyIDs.SPACE)
+
+    val select = Key(KeyIDs.M1, KeyIDs.ENTER)
+
+    val left = Key(KeyIDs.A, KeyIDs.LEFT)
+    val right = Key(KeyIDs.D, KeyIDs.RIGHT)
+
+    val back = Key(KeyIDs.ESC, KeyIDs.BACKSPACE)
+}
+```
+
+Note that two values can be passed in for something like back. This means that `back` will be considered pressed if ESC or backspace are pressed. It's also possible to have two controls that refer to the same key. As an example `val fire = Key(KeyIDs.M1)` could be added even though `KeyIDs.M1` is already used in the `select` control.
+
+Using a custom controls class makes it much easier to change the controls of your game around or even to make an in game settings screen for changing key bindings.
