@@ -148,7 +148,7 @@ val polygonModel = PolygonModel(points)
 ```
 `Vector` is part of the game engine and refers to a 2D vector with just an x and y coordinate. Here an array of them is used to define the outline of a polygon and then passed into PolygonModel.
 
-> **Note:** Instead of using `Vector.create(Double, Double)`, you can also use the static function `vec(Double, Double)`, this function has one advantage in that it returns a `LightweightVector`. This is very efficient and can be used inside the game loop. See [[Use of Inline Classes]] for more info.
+> **Note:** Instead of using `Vector.create(Double, Double)`, you can also use the static function `vec(Double, Double)`, this function has one advantage in that it returns an `InlineVector`. This is very efficient and can be used inside the game loop. See [[Use of Inline Classes]] for more info.
 
 Now drawing the polygon is easy:
 ```kotlin
