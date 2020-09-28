@@ -43,7 +43,7 @@ fun main() {
     val draw = Drawer.create()
 
     // Start the game loop and draw text to the screen
-    Game.run {
+    Game.loop {
         draw.centered.grey.text("Hello, Mechanica")
     }
 }
