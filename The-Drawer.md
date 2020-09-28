@@ -28,7 +28,7 @@ fun main() {
 
     val draw = Drawer.create()
 
-    Game.run {
+    Game.loop {
         draw.centered.grey.text("Hello, Mechanica")
     }
 }
@@ -47,7 +47,7 @@ val font = Font.create(Res.font("Some-Font"))
 // Pass the font into a text object
 val text = Text("Hello, Mechanica", font)
 
-Game.run {
+Game.loop {
     // Draw the text object instead of a string, this time the size is set to be 0.5 as well. The size is equal to the vertical height of a line
     draw.centered.grey.text(text, size = 0.5)
 }
@@ -59,7 +59,7 @@ drawing a square around a bit of text.
 ```kotlin
 val text = Text("Mechanica")
 val draw = Drawer.create()
-Game.run {
+Game.loop {
     val padding = 0.1
     val textSize = 0.5
 
@@ -87,7 +87,7 @@ fun main() {
 
     val draw = Drawer.create()
 
-    Game.run {
+    Game.loop {
         draw.green.rectangle(-2.0, -3.0, 4.0, 6.0)
     }
 }
@@ -97,7 +97,7 @@ This will draw a green rectangle at the position (-2.0, -3.0) with a width of 4.
 
 Rectangles are affected by the 'radius' property to give the rectangles rounded corners:
 ```kotlin
-Game.run {
+Game.loop {
     // The corners of the rectangle will now have a radius of 0.5
     draw.green.radius(0.5).rectangle(-2.0, -3.0, 4.0, 6.0)
 }
@@ -108,7 +108,7 @@ Images work in a very similar way to rectangles, the only difference is that the
 // This will work as long as there is an image called "some-image.png" in the "resources/res/images" folder
 val image = Image.loadImage(Res.image("some-image"))
 
-Game.run {
+Game.loop {
     draw.image(image, 1.0, 0.0, 2.0, 2.0)
 }
 ```
