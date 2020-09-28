@@ -13,7 +13,7 @@ fun main() {
         setStartingScene { MyScene() }
     }
 
-    Game.run()
+    Game.loop()
 }
 
 class MyScene : Scene() {
@@ -69,7 +69,7 @@ fun main() {
         setStartingScene { SceneDemo() }
     }
 
-    Game.run()
+    Game.loop()
 }
 
 class SceneDemo : Scene() {
@@ -103,7 +103,7 @@ fun main() {
         setStartingScene { SceneDemo1() }
     }
 
-    Game.run()
+    Game.loop()
 }
 
 // Implementing 'Inputs' like this gives access to instances of 'Keyboard' and 'Mouse'
@@ -160,7 +160,7 @@ fun main() {
         setStartingScene { PlayScene() }
     }
 
-    Game.run()
+    Game.loop()
 }
 
 class PlayScene : WorldScene() {
