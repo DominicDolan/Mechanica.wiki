@@ -201,10 +201,10 @@ Next, we want to create an `Enemy` scene, which will simply be rendered as a red
 
 ```kotlin
 class Enemy : MovingSprite() {
-    private val startingPosition: LightweightVector
+    private val startingPosition: InlineVector
     private val direction: Degree
 
-    private val speedVector: LightweightVector
+    private val speedVector: InlineVector
     private val travelDistance = 15.0
 
     init {
