@@ -93,7 +93,7 @@ class DPadExample : Scene(), Inputs by Inputs.create() {
 
 Instead of using the keys from the `keyboard` property, it is equally valid to create new instances of the keys: `DPad(Key(KeyIDs.S), Key(KeyIDs.W), Key(KeyIDs.A), Key(KeyIDs.D), speed)`. Additionally, to make this even tidier, there is also a built in convenience function for creating this exact DPad object: `val dPad = DPad.createWithWASD(speed)`
 
-> **Note:** the above line `position += vec(dPad.value)*delta`. This line is doing vector maths and it is being done through [operator overloading](https://kotlinlang.org/docs/reference/operator-overloading.html). `position` is a vector object and so is `dPad.value`. It is recommended to do vector maths using `LightweightVector`s instead of ordinary vectors, the function `vec()` is a way of casting from an ordinary vector to a `LightweightVector`. See [[Use of Inline Classes]] for more info on this.
+> **Note:** the above line `position += vec(dPad.value)*delta`. This line is doing vector maths and it is being done through [operator overloading](https://kotlinlang.org/docs/reference/operator-overloading.html). `position` is a vector object and so is `dPad.value`. It is recommended to do vector maths using `InlineVector`s instead of ordinary vectors, the function `vec()` is a way of casting from an ordinary vector to a `InlineVector`. See [[Use of Inline Classes]] for more info on this.
 
 ## Mouse Input
 
