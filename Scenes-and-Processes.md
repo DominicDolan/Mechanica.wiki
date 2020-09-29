@@ -36,13 +36,14 @@ This is a list of scenes and processes that are built in to the game engine and 
 * **Scene:** A basic scene with nothing extra added to it
 * **WorldScene:** A scene in which the `camera` property is the game's `WorldCamera`
 * **UIScene:** A scene in which the `camera` property is the game's `UICamera`
-* **LoadScene:** A scene designed for rendering a single frame and then doing something that might take some time. This is blocking, not multithreaded
+* **LoadScene:** A scene designed for rendering something simple while doing something in the background that might take some time. This is multithreaded, so some care should be taken in regards to thread safety.
 * **StaticSprite:** A scene which contains a `View` property designed  to describe this sprite's position and dimensions. Also, `draw.inView` can be called on the `Drawer` to draw something according to the `View`
 * **MovingSprite:** The same as the `StaticSprite` but the position property is a `DynamicVector` and is mutable.
 * **DynamicSprite:** The same as the `MovingSprite` but the width and height properties are mutable.
 * **DukeUIScene** Part of the [[Mechanica UI]] module. This scene is for making more complex UI components using `DukeUI`
 
 ### Processes
+* **LoadProcess:** The same as `LoadScene` but it doesn't render anything. It is simply for loading objects in a separate thread.
 * **FrameAnimation:** for managing a frame by frame animation. Since this is a process, rendering the active frame needs to be called separately
 * **AnimationFormula:** for animating a double value based on a defined formula, useful for UI animations.
  
