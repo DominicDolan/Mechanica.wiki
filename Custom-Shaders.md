@@ -119,3 +119,117 @@ shader.render(model)
 ```
 
 If you run this, you should see a red triangle appear on the screen (assuming you didn't change the fragment shader). The shader runs according to the shader scripts we defined with attribute inputs from the model we defined.
+
+Sometimes it might be inconvenient to access the attribute definition inside the shader script (using `vertexShader.position`) and sometimes using one model for various different shaders might be desired. For this reason, it is possible to define the attribute definition independent of any shaders. This can be done as follows:
+
+```kotlin
+val attributeDefinition = Attribute.location(0).vec2()
+```
+
+Note its similarity to declaring the attribute inside the shader script:
+
+```kotlin
+val vertexShader = object : ShaderScript() {
+    val position = attribute(0).vec2()
+    ...
+}
+```
+
+Once the attribute definition is declared in either of these ways then the AttributeArray can be created the usual way
+
+```kotlin
+val positionAttribute = AttributeArray
+            .createFrom(attributeDefinition)
+            .createArray(squareCoordinates)
+```
+
+## Drawing an Image using Models
+
+Drawing an image requires a model with 3 bindables:
+
+1. The position attribute as usual
+2. The texture coordinate attribute
+3. The image itself
+
+The fragment shader needs to know the texture coordinates and the information about the image itself. Since the texture coordinates are getting passed into the vertex shader only, the vertex shader has to take these texture coordinates and pass them on to the fragment shader. Using this information, the shader scripts should now look like this:
+
+```kotlin
+fun main() {
+    Game.configure { }
+
+    val vertexShader = object : ShaderScript() {
+        val position = attribute(0).vec2()
+        val textureCoordinates = attribute(1).vec2()
+
+        //language=GLSL
+        override val main: String =
+                """
+                layout (binding=0) uniform sampler2D image;
+                out vec2 tc;
+
+                void main(void) {
+                    // Pass the texture coordinates through to the fragment shader
+                    tc = $textureCoordinates;
+                    gl_Position = vec4($position, 0.0, 1.0);
+                }
+                """
+
+    }
+
+    val fragmentShader = object : ShaderScript() {
+        //language=GLSL
+        override val main: String = """
+            // This represents the image that will be bound during the draw call
+            layout (binding=0) uniform sampler2D image;
+            
+            out vec4 colorOutput;
+            in vec2 tc;
+            
+            void main(void) {
+                colorOutput = texture(image, tc);
+            }
+        """
+    }
+
+    val shader = Shader.create(vertexShader, fragmentShader)
+    ...
+```
+
+After this the two attributes and the image need to be defined, this is then everything that is needed for the model
+
+```kotlin
+...
+fun createRectangleCoordinatesArray(left: Double, right: Double, top: Double, bottom: Double): Array<Vector> {
+    return arrayOf(
+            vec(left, top),
+            vec(left, bottom),
+            vec(right, bottom),
+            vec(left, top),
+            vec(right, bottom),
+            vec(right, top)
+    )
+}
+
+val squareCoordinates = createRectangleCoordinatesArray(-0.5, 0.5, 0.5, -0.5)
+
+val textureCoordinates = createRectangleCoordinatesArray(0.0, 1.0, 0.0, 1.0)
+
+val positionAttribute = AttributeArray
+        .createFrom(vertexShader.position)
+        .createArray(squareCoordinates)
+
+val textureCoordinatesAttribute = AttributeArray
+        .createFrom(vertexShader.textureCoordinates)
+        .createArray(textureCoordinates)
+
+val image = Image.loadImage(Res.image("testImage"))
+
+val model = Model(positionAttribute, textureCoordinatesAttribute, image)
+...
+```
+
+Now we have defined everything that is needed to draw an image to the screen. 
+
+> **Note:** Drawing a rectangle requires 6 vertices, this is because a rectangle is made up of 2 triangles. Also note that the top and bottom parameters that are used for the texture coordinates are upside down compared to the position coordinates (the top has a value of 0.0 and the bottom has a value of 1.0) this is because the `texture(image, tc)` function inside GLSL uses a reversed y-axis, this reversed y-axis is very common in graphics related settings.
+
+## Using the Drawer Shader
