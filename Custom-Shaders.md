@@ -1,1 +1,121 @@
 # Custom Shaders
+
+Mechanica allows the ability to write shaders in the GLSL shader language and all of the 'shader plumbing' can take place in the background automatically. 
+
+To understand this section fully, some prerequisite knowledge on shaders would be very helpful. If you have never looked at GLSL shaders before, some of this section might be a little hard to follow.
+
+## Basic usage
+
+```kotlin
+fun main() {
+    Game.configure {
+        setViewport(height = 10.0)
+    }
+
+    val vertexShader = object : ShaderScript() {
+        val position = attribute(0).vec2()
+
+        //language=GLSL
+        override val main: String = """
+            void main(void) {
+                gl_Position = vec4($position, 0.0, 1.0);
+            }
+        """
+
+    }
+
+    val fragmentShader = object : ShaderScript() {
+        val colorInput = uniform.vec4(Color.red)
+
+        //language=GLSL
+        override val main: String = """
+            out vec4 colorOutput;
+            
+            void main(void) {
+                colorOutput = $colorInput;
+            }
+        """
+
+    }
+
+    val shader = Shader.create(vertexShader, fragmentShader)
+    val squareModel = Model.createUnitSquare()
+
+    Game.loop {
+        shader.render(squareModel)
+    }
+}
+```
+
+With reference to the above, a custom shader can be created in 4 steps:
+
+1. Create both a vertex shader script and a fragment shader script by creating implementations of `ShaderScript`
+2. Create a new instance of the shader class and pass the vertex script and the fragment script in as parameters
+3. Create a model with the desired shape and attributes (see [Creating custom models](#creating-custom-models) below)
+4. Render the shader in the game loop using the model that was created.
+
+After running the code a red rectangle should appear on the screen. This red rectangle won't actually be a square despite how we used `Model.createUnitSquare()` and it also won't have a side length of 1. This is because this is a very basic shader so it is not using any of the game's viewport or matrix settings and will instead use OpenGL's default settings, this being a viewport going from -1.0 to 1.0 on both axes.
+
+> **Note:** The comment above the main part of the shader scripts: `//language=GLSL`. This is a way of telling IntelliJ that the following string is actually code, its language being GLSL. To make this work properly the GLSL language plugin needs to be [installed into IntelliJ](https://www.jetbrains.com/help/idea/managing-plugins.html). After doing this you will get appropriate GLSL coloring and some minor IDE assistance.
+
+The value `colorInput` inside the fragment script is a `uniform` value. Here, uniform just refers to how at a given time it's the same value for every pixel that is being rendered in the shader, however, this value can still be changed from frame to frame. We can do that by adding the following to our game loop:
+```kotlin
+Game.loop {
+    fragmentShader.colorInput.set(Mouse.normalized.x, Mouse.normalized.y, 0.5, 1.0)
+    shader.render(otherModel)
+}
+```
+With this, the color of our "square" will change based on the mouse position.
+
+## Creating custom models
+
+Models with custom coordinates can be created using a number of steps. Models take a number of `Bindable`s in their constructor. These `Bindable`s could be anything that needs to be bound to the OpenGL context before drawing. You can effectively think of a model as an array of objects that can be bound for a draw call. Something like an `Image` is a bindable object, so passing an image into the model's constructor means that that image will be bound before the model is drawn and, thus, it will be possible to access that image as a texture in the shaders. Similarly, shader attributes can also be bound. These attributes work similarly to uniforms as described above, they are similar in that they act as input values for the shader, however, they are different in that their value changes for each vertex in the model.
+
+There are a lot of moving parts to these attributes, so a lot of things need to be defined in order to create one. The `Model` class has a field called `vertexCount`, this field effectively tells OpenGL how many times the vertex shader should run for this model. Any attributes should be an array of values with an equal size to this `vertexCount` value. This means that each value of the attribute array can be passed into each iteration of the vertex shader. For example, you might want to create a triangle, this means that `vertexCount` should be set to 3 and you should pass in a 3 value array of vectors as an attribute. Then each of these vectors can be used to define the vertex locations for example. The code for this would be as follows:
+
+**Vertex Shader:**
+
+```kotlin
+val vertexShader = object : ShaderScript() {
+    // This position value is being defined as a vec2 attribute at location 0 
+    val position = attribute(0).vec2()
+
+    //language=GLSL
+    override val main: String = """
+        void main(void) {
+            gl_Position = vec4($position, 0.0, 1.0);
+        }
+    """
+}
+```
+
+**Defining the Model:**
+
+```kotlin
+// Define the coordinates of the triangle
+val triangleCoordinates = arrayOf(
+    vec(-0.25, 0.0),
+    vec(0.0, 0.5),
+    vec(0.25, 0.0)
+)
+
+// Use these coordinates to create a bindable attribute array
+val attribute = AttributeArray
+        .createFrom(vertexShader.position) // Associate this attribute array with the position value inside the vertex shader
+        .createArray(triangleCoordinates) // create the attribute array using the triangleCoordinates defined above
+
+// create a model using this attribute
+val model = Model(attribute)
+
+// Define the number of vertices. 
+// This part is actually optional because the model can guess that you want 3 vertices because the array that we passed in has a size of 3
+model.vertexCount = 3
+```
+
+The fragment shader script and the shader itself need to be defined as described earlier, once that is done, the following can be called inside the game loop:
+
+```kotlin
+shader.render(model)
+```
+
+If you run this, you should see a red triangle appear on the screen (assuming you didn't change the fragment shader). The shader runs according to the shader scripts we defined with attribute inputs from the model we defined.
