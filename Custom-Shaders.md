@@ -143,7 +143,7 @@ val positionAttribute = AttributeArray
             .createArray(squareCoordinates)
 ```
 
-## Drawing an Image using Models
+## Drawing an Image using Models and Shaders
 
 Drawing an image requires a model with 3 bindables:
 
