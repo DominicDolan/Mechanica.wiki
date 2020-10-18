@@ -162,17 +162,16 @@ fun main() {
         val textureCoordinates = attribute(1).vec2()
 
         //language=GLSL
-        override val main: String =
-                """
-                layout (binding=0) uniform sampler2D image;
-                out vec2 tc;
+        override val main: String = """
+            layout (binding=0) uniform sampler2D image;
+            out vec2 tc;
 
-                void main(void) {
-                    // Pass the texture coordinates through to the fragment shader
-                    tc = $textureCoordinates;
-                    gl_Position = vec4($position, 0.0, 1.0);
-                }
-                """
+            void main(void) {
+                // Pass the texture coordinates through to the fragment shader
+                tc = $textureCoordinates;
+                gl_Position = vec4($position, 0.0, 1.0);
+            }
+        """
 
     }
 
@@ -230,6 +229,85 @@ val model = Model(positionAttribute, textureCoordinatesAttribute, image)
 
 Now we have defined everything that is needed to draw an image to the screen. 
 
-> **Note:** Drawing a rectangle requires 6 vertices, this is because a rectangle is made up of 2 triangles. Also note that the top and bottom parameters that are used for the texture coordinates are upside down compared to the position coordinates (the top has a value of 0.0 and the bottom has a value of 1.0) this is because the `texture(image, tc)` function inside GLSL uses a reversed y-axis, this reversed y-axis is very common in graphics related settings.
+> **Note:** Drawing a rectangle requires 6 vertices, this is because a rectangle is made up of 2 triangles. It would be possible to create a square by defining just 4 vertices by using an `IndexArray` which is also a `Bindable` object. Also note that the top and bottom parameters that are used for the texture coordinates are upside down compared to the position coordinates (the top has a value of 0.0 and the bottom has a value of 1.0) this is because the `texture(image, tc)` function inside GLSL uses a reversed y-axis, this reversed y-axis is very common in graphics related settings.
 
 ## Using the Drawer Shader
+
+The drawer shader is simply an extension of the ordinary shader except that it is designed specifically for use with the `Drawer` and it is the shader that all drawer calls use in the background. Implementing a `DrawerShader` instead of just a `Shader` offers a few handy features and avoids some common boiler plate code. Creating a `DrawerShader` is very similar to creating an ordinary shader. Simply use `DrawerScript`s for the scripts. This is the very first example but with `DrawerShader`:
+
+```kotlin
+fun main() {
+    Game.configure {
+        setViewport(height = 10.0)
+    }
+
+    val vertexShader = object : DrawerScript() {
+        //language=GLSL
+        override val main: String = """
+            void main(void) {
+                gl_Position = vec4($position, 1.0);
+            }
+        """
+
+    }
+
+    val fragmentShader = object : DrawerScript() {
+        //language=GLSL
+        override val main: String = """
+            out vec4 colorOutput;
+            
+            void main(void) {
+                colorOutput = $color;
+            }
+        """
+
+    }
+
+    val shader = DrawerShader.create(vertexShader, fragmentShader)
+
+    val draw = Drawer.create()
+    
+    Game.loop {
+        val colorFromMouse = Color.rgba(Mouse.normalized.x, Mouse.normalized.y, 0.5, 1.0)
+        draw.color(colorFromMouse).shader(shader)
+    }
+}
+```
+
+There are a few things to note here. First, neither the position nor the color need to be declared inside the shader scripts, they can just be used as if they were already declared (note that this `position` attribute is a vec3 not a vec2). Second of all, no model was ever created, this is because the `Drawer` class has a default model already (which is a unit square). Third, the color could be set using the drawer function with `draw.color(colorFromMouse)` and this automatically assigned that color to the shader, however, it would be just as valid to assign it the same way as before with `fragmentShader.color.set(colorFromMouse)`.
+
+So far all of these "square" models have not made anything square and have instead produced rectangles. It would also be helpful to be able to move these models around or rotate them without redefining their position attributes. To do both of these things we will use matrices. The `DrawerShader` already has the relevent matrices built into the `DrawerScripts` so doing this is a simple matter. Simply use the above code but change the vertexShader to this:
+
+```kotlin
+val vertexShader = object : DrawerScript() {
+    //language=GLSL
+    override val main: String = """
+        void main(void) {
+            gl_Position = projection*view*transformation*vec4($position, 1.0);
+        }
+    """
+}
+```
+
+After running this, a perfectly square shape should show up on screen, this is because of the projection matrix that the position was multiplied by. The height of the square should be a tenth of the window height. This is because the game was configured to have viewport height of 10.0 and the default size for the model is 1.0 by 1.0. Because the position was also multiplied by the transformation matrix, we can now change the size and position of the square using the same drawer functions that are used for every other shape:
+
+```kotlin
+// Pass the color red into the shader and scale it by 3.0x0.5 and move it to (-4, 3)
+draw.red.transformed.scale(3.0, 0.5).translate(-4.0, 3.0).shader(shader)
+```
+
+Because the model started out as 1x1, scaling it by 3.0 and 0.5 will give it a with of 3.0 units and a height 0.5. Rotating and skewing and other such transformations should also work. Multiplying the position by the view matrix means that this shape will move appropriately when the camera moves or zooms in or out. Instead of multiplying by each of the matrices every time, there is a function built in to do that for us:
+
+```kotlin
+val vertexShader = object : DrawerScript() {
+    //language=GLSL
+    override val main: String = """
+        void main(void) {
+            gl_Position = matrices(vec4($position, 1.0));
+        }
+    """
+}
+```
+
+This will do the same thing as before with the addition that it will choose the right view matrix based on whether the drawer specified the ui camera or the world camera.
+
